@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { sanityFetch } from './client'
 import { PAGE_SIZE } from '@/lib/config'
+import { withTotalCounts } from '@/lib/category-tree'
 import type {
   AffiliateLinkData,
   Author,
@@ -123,6 +124,37 @@ export const countPosts = cache(async (categoryId?: string): Promise<number> => 
   })
 })
 
+/** Cache tags for a query that spans several categories (falls back to the broad "posts" tag for a very large tree). */
+const categoryTags = (categoryIds: string[]): string[] =>
+  categoryIds.length > 60 ? ['posts'] : categoryIds.map((id) => `category:${id}`)
+
+/**
+ * Articles in any of these categories, newest first. A category page passes the category
+ * plus every category below it, so a parent lists the articles of its sub-categories too.
+ */
+export const getPostsInCategories = cache(
+  async (categoryIds: string[], opts: { limit?: number; offset?: number } = {}): Promise<PostCardData[]> => {
+    const { limit = PAGE_SIZE, offset = 0 } = opts
+    if (!categoryIds.length) return []
+    return sanityFetch<PostCardData[]>({
+      query: `*[${LISTED} && category._ref in $categoryIds] | order(publishedAt desc) [$offset...$end] ${POST_CARD}`,
+      params: { categoryIds, offset, end: offset + limit },
+      tags: categoryTags(categoryIds),
+      fallback: [],
+    })
+  },
+)
+
+export const countPostsInCategories = cache(async (categoryIds: string[]): Promise<number> => {
+  if (!categoryIds.length) return 0
+  return sanityFetch<number>({
+    query: `count(*[${LISTED} && category._ref in $categoryIds])`,
+    params: { categoryIds },
+    tags: categoryTags(categoryIds),
+    fallback: 0,
+  })
+})
+
 export const getPostsByIds = cache(async (ids: string[]): Promise<PostCardData[]> => {
   if (!ids.length) return []
   const rows = await sanityFetch<PostCardData[]>({
@@ -218,7 +250,7 @@ export const getSearchIndex = cache(async (): Promise<SearchEntry[]> => {
 // ── Categories ──────────────────────────────────────────────────────────────
 
 export const getCategories = cache(async (): Promise<Category[]> => {
-  return sanityFetch<Category[]>({
+  const rows = await sanityFetch<Category[]>({
     query: `*[_type == "category" && defined(slug.current)] | order(coalesce(order, 999) asc, title asc) {
       _id, title, "slug": slug.current, description, icon, order,
       "parentSlug": parent->slug.current, "parentTitle": parent->title,
@@ -227,6 +259,8 @@ export const getCategories = cache(async (): Promise<Category[]> => {
     tags: ['categories', 'posts'],
     fallback: [],
   })
+  // totalCount: own articles plus everything below, so a parent whose articles sit in its topics is not empty.
+  return withTotalCounts(rows)
 })
 
 export const getCategoryBySlug = cache(async (slug: string): Promise<Category | null> => {

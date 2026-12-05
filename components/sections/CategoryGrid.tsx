@@ -4,7 +4,10 @@ import { getCategories } from '@/sanity/queries'
 import type { CategoryGridSection } from '@/sanity/types'
 
 export default async function CategoryGrid({ section }: { section: CategoryGridSection }) {
-  const categories = (await getCategories()).filter((c) => !c.parentSlug && (c.postCount ?? 0) > 0)
+  // Count a main category's sub-category articles too: its page lists them all.
+  const categories = (await getCategories())
+    .map((c) => ({ ...c, articles: c.totalCount ?? c.postCount ?? 0 }))
+    .filter((c) => !c.parentSlug && c.articles > 0)
   if (!categories.length) return null
   return (
     <section className="py-10 md:py-14">
@@ -19,7 +22,7 @@ export default async function CategoryGrid({ section }: { section: CategoryGridS
               >
                 {c.icon && <span className="text-2xl" aria-hidden="true">{c.icon}</span>}
                 <span className="font-heading font-bold text-text-primary group-hover:text-brand-primary transition-colors">{c.title}</span>
-                <span className="text-xs text-text-muted">{c.postCount} article{c.postCount === 1 ? '' : 's'}</span>
+                <span className="text-xs text-text-muted">{c.articles} article{c.articles === 1 ? '' : 's'}</span>
               </Link>
             </li>
           ))}
