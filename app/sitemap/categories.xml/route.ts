@@ -9,6 +9,6 @@ export const revalidate = false
 export async function GET() {
   const settings = await getSettings()
   if (!settings.modules.blog) return new Response('Not found', { status: 404 })
-  const categories = (await getCategories()).filter((c) => isCategoryIndexable(c.postCount ?? 0, settings.seo?.indexCategoriesMinPosts))
+  const categories = (await getCategories()).filter((c) => isCategoryIndexable(c.totalCount ?? c.postCount ?? 0, settings.seo?.indexCategoriesMinPosts))
   return urlset(categories.map((c) => ({ path: `/category/${c.slug}`, changefreq: 'daily', priority: 0.7 })))
 }
