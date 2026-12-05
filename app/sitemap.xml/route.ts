@@ -13,7 +13,7 @@ export async function GET() {
   if (settings.modules.blog) {
     // Category pages are noindex by default, so they only appear here once a category qualifies.
     const categories = await getCategories()
-    if (categories.some((c) => isCategoryIndexable(c.postCount ?? 0, settings.seo?.indexCategoriesMinPosts))) paths.push('/sitemap/categories.xml')
+    if (categories.some((c) => isCategoryIndexable(c.totalCount ?? c.postCount ?? 0, settings.seo?.indexCategoriesMinPosts))) paths.push('/sitemap/categories.xml')
     paths.push('/sitemap/articles.xml')
   }
   if (settings.modules.offers) paths.push('/sitemap/offers.xml')
