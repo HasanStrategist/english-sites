@@ -11,12 +11,24 @@ import { breadcrumbSchema } from '@/lib/schema'
 import { buildMetadata } from '@/lib/seo'
 import { isCategoryIndexable } from '@/lib/category-index'
 import { getSettings } from '@/lib/settings'
-import { countPosts, getCategories, getCategoryBySlug, getLatestPosts } from '@/sanity/queries'
+import { categorySubtree } from '@/lib/category-tree'
+import { countPostsInCategories, getCategories, getCategoryBySlug, getPostsInCategories } from '@/sanity/queries'
+
+/**
+ * Every category, plus the ids this page lists articles from: the category itself and
+ * everything below it (sub-categories and their topics), so a parent page is never thinner
+ * than the section it stands for.
+ */
+async function categoryTree(categoryId: string) {
+  const all = await getCategories()
+  const self = all.find((c) => c._id === categoryId)
+  return { all, ids: self ? categorySubtree(self, all).map((c) => c._id) : [categoryId] }
+}
 
 export async function categoryMetadata(slug: string, page: number): Promise<Metadata> {
   const [settings, category] = await Promise.all([getSettings(), getCategoryBySlug(slug)])
   if (!settings.modules.blog || !category) return {}
-  const total = await countPosts(category._id)
+  const total = await countPostsInCategories((await categoryTree(category._id)).ids)
   return buildMetadata({
     settings,
     title: page > 1 ? `${category.title} — page ${page}` : category.title,
@@ -31,14 +43,13 @@ export default async function CategoryView({ slug, page }: { slug: string; page:
   const [settings, category] = await Promise.all([getSettings(), getCategoryBySlug(slug)])
   if (!settings.modules.blog || !category) notFound()
 
-  const total = await countPosts(category._id)
+  const { all: allCategories, ids } = await categoryTree(category._id)
+  const total = await countPostsInCategories(ids)
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   if (page > totalPages) notFound()
-  const [posts, allCategories] = await Promise.all([
-    getLatestPosts({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, categoryId: category._id }),
-    getCategories(),
-  ])
-  const children = allCategories.filter((c) => c.parentSlug === category.slug && (c.postCount ?? 0) > 0)
+  const posts = await getPostsInCategories(ids, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE })
+  // A sub-category is shown when it has articles anywhere below it, not only directly in it.
+  const children = allCategories.filter((c) => c.parentSlug === category.slug && (c.totalCount ?? 0) > 0)
   const basePath = `/category/${category.slug}`
 
   return (
