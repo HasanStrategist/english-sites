@@ -292,6 +292,8 @@ export interface SiteSettings {
     clarityId?: string
     googleVerification?: string
     bingVerification?: string
+    /** IndexNow key: when set, Bing is told about new and updated pages (see lib/indexnow.ts). */
+    indexNowKey?: string
   }
 
   seo: {
