@@ -1,6 +1,8 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { parseBody } from 'next-sanity/webhook'
+import { pingIndexNow } from '@/lib/indexnow'
+import { getSettings } from '@/lib/settings'
 
 type WebhookBody = {
   _type?: string
@@ -77,5 +79,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ignored: type })
   }
 
-  return NextResponse.json({ ok: true, revalidated: type, at: new Date().toISOString() })
+  const indexNow = await notifyIndexNow(type, slug, prevSlug)
+  return NextResponse.json({ ok: true, revalidated: type, indexNow, at: new Date().toISOString() })
+}
+
+/**
+ * Tells Bing (IndexNow) which address just changed: an article, a custom page or an offer.
+ * Does nothing until a key is saved in Site Settings → Analytics, and never throws, so a
+ * failed ping cannot break the revalidation above.
+ */
+async function notifyIndexNow(type: string, slug?: string, prevSlug?: string): Promise<string> {
+  const base = type === 'post' || type === 'staticPage' ? '' : type === 'offer' ? '/offers' : null
+  if (base === null || !slug) return 'skipped'
+  try {
+    const settings = await getSettings()
+    if (!settings.analytics.indexNowKey) return 'skipped'
+    if (type === 'post' && !settings.modules.blog) return 'skipped'
+    if (type === 'offer' && !settings.modules.offers) return 'skipped'
+    const paths = [base + '/' + slug]
+    if (prevSlug && prevSlug !== slug) paths.push(base + '/' + prevSlug) // the old address is gone: Bing should drop it
+    return await pingIndexNow(settings.analytics.indexNowKey, paths)
+  } catch {
+    return 'failed'
+  }
 }
