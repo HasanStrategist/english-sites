@@ -440,6 +440,14 @@ export const siteSettingsSchema = defineType({
           description: 'Only the content="…" value of the HTML-tag method.',
         }),
         defineField({ name: 'bingVerification', title: 'Bing Webmaster verification code', type: 'string' }),
+        defineField({
+          name: 'indexNowKey',
+          title: 'Bing IndexNow key',
+          type: 'string',
+          description:
+            'Optional. Paste an IndexNow key (get one at bing.com/indexnow/getstarted, or use any 32 letters and digits). Once saved, the site tells Bing about every new or updated article within seconds. The key file is served at /indexnow-key.txt automatically, so there is nothing to upload. Leave empty to keep this off.',
+          validation: (r) => r.custom((v) => (!v || /^[a-zA-Z0-9-]{8,128}$/.test(String(v)) ? true : '8 to 128 letters, digits or hyphens, with no spaces.')),
+        }),
       ],
     }),
 
