@@ -321,6 +321,8 @@ export interface Category extends CategoryRef {
   parentSlug?: string
   parentTitle?: string
   postCount?: number
+  /** Own articles plus the articles of every category below this one (set by getCategories). */
+  totalCount?: number
 }
 
 export interface AuthorRef {
