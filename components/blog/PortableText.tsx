@@ -8,7 +8,7 @@ import SanityImage from '@/components/ui/SanityImage'
 import ChartBlock from './ChartBlock'
 import YouTubeEmbed from './YouTubeEmbed'
 import Stars from '@/components/ui/Stars'
-import { AFFILIATE_REL, defaultCtaLabel, isExternal, resolveHref } from '@/lib/affiliates'
+import { AFFILIATE_REL, defaultCtaLabel, isExternal, resolveHref, withSiteAmazonTag } from '@/lib/affiliates'
 import type { HeadingInfo } from '@/lib/headings'
 import { hasImage, urlFor } from '@/sanity/image'
 import type { AffiliateLinkData, OfferCardData, PortableTextBlock, SanityImageValue, SiteSettings } from '@/sanity/types'
@@ -219,7 +219,7 @@ export function createComponents(settings: SiteSettings, headings: HeadingInfo[]
       em: ({ children }) => <em className="italic">{children}</em>,
       underline: ({ children }) => <u>{children}</u>,
       link: ({ children, value }) => {
-        const href: string = value?.href ?? '#'
+        const href: string = withSiteAmazonTag(value?.href ?? '#', settings)
         const cls = 'text-brand-primary underline decoration-brand-primary/30 hover:decoration-brand-primary underline-offset-4 transition-colors break-words'
         const newTab = value?.blank !== false && !/^(#|mailto:|tel:)/.test(href)
         const flagged = Boolean(value?.sponsored || value?.nofollow)
