@@ -47,3 +47,23 @@ export function withTotalCounts<T extends TreeNode>(all: T[]): (T & { totalCount
     totalCount: categorySubtree(c, all, children).reduce((sum, x) => sum + (x.postCount ?? 0), 0),
   }))
 }
+
+/**
+ * The categories above a category, top-level first (the category itself is not included).
+ * Used for breadcrumbs. Safe against a loop or a missing parent in the data, and never
+ * longer than a few steps.
+ */
+export function categoryAncestors<T extends { _id: string; parentId?: string }>(id: string, all: T[]): T[] {
+  const byId = new Map(all.map((c) => [c._id, c]))
+  const out: T[] = []
+  const seen = new Set<string>([id])
+  let parentId = byId.get(id)?.parentId
+  while (parentId && !seen.has(parentId) && out.length < 5) {
+    const parent = byId.get(parentId)
+    if (!parent) break
+    seen.add(parentId)
+    out.unshift(parent)
+    parentId = parent.parentId
+  }
+  return out
+}
