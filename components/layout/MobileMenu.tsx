@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Menu, Search, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import type { MenuItem } from '@/lib/nav'
 
 interface Props {
@@ -13,14 +13,19 @@ interface Props {
   showSearch: boolean
 }
 
-function Entry({ item, onNavigate, child }: { item: MenuItem; onNavigate: () => void; child?: boolean }) {
+type Level = 1 | 2 | 3
+
+const entryClass: Record<Level, string> = {
+  1: 'flex items-center min-h-[48px] px-3 rounded-lg text-[17px] font-medium text-text-primary hover:bg-surface-hover',
+  2: 'flex items-center min-h-[44px] ps-8 pe-3 rounded-lg text-[15px] text-text-muted hover:bg-surface-hover hover:text-text-primary',
+  3: 'flex items-center min-h-[44px] ps-12 pe-3 rounded-lg text-[14px] text-text-muted hover:bg-surface-hover hover:text-text-primary',
+}
+
+function Entry({ item, onNavigate, level = 1, className = '' }: { item: MenuItem; onNavigate: () => void; level?: Level; className?: string }) {
   const external = /^https?:\/\//i.test(item.href) || item.href.startsWith('mailto:')
-  const className = child
-    ? 'flex items-center min-h-[44px] ps-8 pe-3 rounded-lg text-[15px] text-text-muted hover:bg-surface-hover hover:text-text-primary'
-    : 'flex items-center min-h-[48px] px-3 rounded-lg text-[17px] font-medium text-text-primary hover:bg-surface-hover'
   const props = {
     onClick: onNavigate,
-    className,
+    className: `${entryClass[level]} ${className}`.trim(),
     ...(item.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
   }
   return external || item.newTab ? (
@@ -31,6 +36,29 @@ function Entry({ item, onNavigate, child }: { item: MenuItem; onNavigate: () => 
     <Link href={item.href} {...props}>
       {item.label}
     </Link>
+  )
+}
+
+/** A sub-category. When it has topics (level 3), a button next to it shows or hides them. */
+function SubEntry({ item, onNavigate }: { item: MenuItem; onNavigate: () => void }) {
+  const [open, setOpen] = useState(false)
+  if (!item.children?.length) return <Entry item={item} level={2} onNavigate={onNavigate} />
+  return (
+    <div>
+      <div className="flex items-center">
+        <Entry item={item} level={2} onNavigate={onNavigate} className="flex-1 min-w-0" />
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={`${open ? 'Hide' : 'Show'} topics in ${item.label}`}
+          className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-lg text-text-muted hover:bg-surface-hover"
+        >
+          <ChevronDown size={18} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+      {open && item.children.map((c) => <Entry key={c.href} item={c} level={3} onNavigate={onNavigate} />)}
+    </div>
   )
 }
 
@@ -98,7 +126,7 @@ export default function MobileMenu({ items, ctaLabel, ctaHref, showSearch }: Pro
                   <div key={`${item.href}-${item.label}`}>
                     <Entry item={item} onNavigate={() => setOpen(false)} />
                     {item.children?.map((c) => (
-                      <Entry key={c.href} item={c} child onNavigate={() => setOpen(false)} />
+                      <SubEntry key={c.href} item={c} onNavigate={() => setOpen(false)} />
                     ))}
                   </div>
                 ))}
