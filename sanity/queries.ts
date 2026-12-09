@@ -404,11 +404,11 @@ export const getCustomPageSlugs = cache(async (): Promise<{ slug: string; update
 
 // ── Navigation (kept light so a new article never invalidates every page) ──
 
-/** Every category, in display order, with just what the menu and footer need. */
+/** Every category, in display order, with just what the menu, footer and breadcrumbs need. */
 export const getNavCategories = cache(async (): Promise<NavCategory[]> => {
   return sanityFetch<NavCategory[]>({
     query: `*[_type == "category" && defined(slug.current)]
-      | order(coalesce(order, 999) asc, title asc) [0...100] { _id, title, "slug": slug.current, icon, "parentId": parent._ref }`,
+      | order(coalesce(order, 999) asc, title asc) [0...500] { _id, title, "slug": slug.current, icon, "parentId": parent._ref }`,
     tags: ['categories'],
     fallback: [],
   })
