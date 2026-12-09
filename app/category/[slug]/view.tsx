@@ -32,7 +32,7 @@ export async function categoryMetadata(slug: string, page: number): Promise<Meta
   return buildMetadata({
     settings,
     title: page > 1 ? `${category.title} — page ${page}` : category.title,
-    description: category.description || `The latest ${category.title} articles from ${settings.siteName}.`,
+    description: category.description?.replace(/\s+/g, ' ').trim() || `The latest ${category.title} articles from ${settings.siteName}.`,
     path: page > 1 ? `/category/${slug}/page/${page}` : `/category/${slug}`,
     // Category pages stay out of Google unless the site owner sets a minimum article count (Site Settings, SEO).
     noIndex: !isCategoryIndexable(total, settings.seo?.indexCategoriesMinPosts),
@@ -57,7 +57,7 @@ export default async function CategoryView({ slug, page }: { slug: string; page:
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: category.title, path: basePath }])} />
       <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: category.title }]} />
       <div className="mt-6">
-        <SectionHeading as="h1" title={`${category.icon ? `${category.icon} ` : ''}${category.title}`} subtitle={category.description} />
+        <SectionHeading as="h1" title={`${category.icon ? `${category.icon} ` : ''}${category.title}`} subtitle={category.description} wideSubtitle />
       </div>
 
       {children.length > 0 && (
