@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight, Search } from 'lucide-react'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
 import { buildHeaderMenu, splitMenu, type MenuItem } from '@/lib/nav'
@@ -26,10 +26,15 @@ function ItemLink({ item, className }: { item: MenuItem; className: string }) {
   )
 }
 
-/** A drop-down opens on hover or keyboard focus — no JavaScript needed. */
-function DropdownPanel({ children }: { children: React.ReactNode }) {
+/**
+ * A drop-down opens on hover or keyboard focus — no JavaScript needed.
+ * `alignEnd` anchors it to the item's right edge (used for items on the right half of the bar).
+ */
+function DropdownPanel({ children, alignEnd = false }: { children: React.ReactNode; alignEnd?: boolean }) {
   return (
-    <div className="invisible opacity-0 translate-y-1 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 absolute start-0 top-full pt-1.5 min-w-[13rem] z-50">
+    <div
+      className={`invisible opacity-0 translate-y-1 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 absolute ${alignEnd ? 'end-0' : 'start-0'} top-full pt-1.5 min-w-[13rem] z-50`}
+    >
       <ul className="rounded-xl border border-surface-border bg-surface-card shadow-lg-light p-1.5">{children}</ul>
     </div>
   )
@@ -37,7 +42,35 @@ function DropdownPanel({ children }: { children: React.ReactNode }) {
 
 const panelLink = 'flex items-center min-h-[40px] px-3 rounded-lg text-sm font-medium text-text-primary hover:bg-surface-hover hover:text-brand-primary'
 
-function BarItem({ item }: { item: MenuItem }) {
+/**
+ * One entry in a drop-down. When it has topics of its own (level 3), they open in a side panel
+ * on hover or keyboard focus, to the right — or to the left when `flip` is set, so a panel near
+ * the right edge of the screen stays visible. Still no JavaScript.
+ */
+function PanelEntry({ item, flip }: { item: MenuItem; flip: boolean }) {
+  if (!item.children?.length) return <ItemLink item={item} className={panelLink} />
+  return (
+    <div className="relative group/sub">
+      <Link href={item.href} className={`${panelLink} justify-between gap-3`}>
+        {item.label}
+        <ChevronRight size={14} aria-hidden="true" className={`shrink-0 opacity-60 ${flip ? 'rotate-180' : ''}`} />
+      </Link>
+      <div
+        className={`invisible opacity-0 transition-opacity duration-150 group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:visible group-focus-within/sub:opacity-100 absolute top-0 -mt-1.5 ${flip ? 'end-full pe-1.5' : 'start-full ps-1.5'} min-w-[13rem] z-50`}
+      >
+        <ul className="rounded-xl border border-surface-border bg-surface-card shadow-lg-light p-1.5">
+          {item.children.map((c) => (
+            <li key={c.href}>
+              <ItemLink item={c} className={panelLink} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function BarItem({ item, onRight }: { item: MenuItem; onRight: boolean }) {
   if (!item.children?.length) return <ItemLink item={item} className={barLink} />
   return (
     <div className="relative group">
@@ -45,10 +78,10 @@ function BarItem({ item }: { item: MenuItem }) {
         {item.label}
         <ChevronDown size={14} aria-hidden="true" className="opacity-60 transition-transform group-hover:rotate-180" />
       </Link>
-      <DropdownPanel>
+      <DropdownPanel alignEnd={onRight}>
         {item.children.map((c) => (
           <li key={c.href}>
-            <ItemLink item={c} className={panelLink} />
+            <PanelEntry item={c} flip={onRight} />
           </li>
         ))}
       </DropdownPanel>
@@ -63,7 +96,7 @@ function MoreItem({ items }: { items: MenuItem[] }) {
         More
         <ChevronDown size={14} aria-hidden="true" className="opacity-60 transition-transform group-hover:rotate-180" />
       </button>
-      <DropdownPanel>
+      <DropdownPanel alignEnd>
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
             <ItemLink item={item} className={panelLink} />
@@ -86,8 +119,8 @@ export default function SiteHeader({ settings, categories }: Props) {
         <Logo settings={settings} />
 
         <nav className="hidden lg:flex items-center gap-0.5 flex-1 justify-center" aria-label="Main">
-          {visible.map((item) => (
-            <BarItem key={`${item.href}-${item.label}`} item={item} />
+          {visible.map((item, i) => (
+            <BarItem key={`${item.href}-${item.label}`} item={item} onRight={i >= Math.ceil(visible.length / 2)} />
           ))}
           {more.length > 0 && <MoreItem items={more} />}
         </nav>

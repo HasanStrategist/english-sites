@@ -21,7 +21,8 @@ import { buildMetadata } from '@/lib/seo'
 import { getSettings } from '@/lib/settings'
 import { hasImage } from '@/sanity/image'
 import CustomPage, { customPageMetadata } from '@/components/layout/CustomPage'
-import { getCustomPage, getCustomPageSlugs, getPostBySlug, getPostSlugs, getRelatedPosts } from '@/sanity/queries'
+import { getCustomPage, getCustomPageSlugs, getNavCategories, getPostBySlug, getPostSlugs, getRelatedPosts } from '@/sanity/queries'
+import { categoryAncestors } from '@/lib/category-tree'
 import type { PortableTextBlock, Post, SiteSettings } from '@/sanity/types'
 
 export const revalidate = false
@@ -90,8 +91,11 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const readTime = readTimeLabel(post.readMinutes)
   const updated = post.updatedAt && post.updatedAt.slice(0, 10) !== post.publishedAt.slice(0, 10)
 
+  // Full category path (main category → sub-category → topic), from the list the header already loads.
+  const parents = post.category ? categoryAncestors(post.category._id, await getNavCategories()) : []
   const crumbs = [
     { name: 'Home', path: '/' },
+    ...parents.map((c) => ({ name: c.title, path: `/category/${c.slug}` })),
     ...(post.category ? [{ name: post.category.title, path: `/category/${post.category.slug}` }] : []),
     { name: post.title, path: `/${post.slug}` },
   ]

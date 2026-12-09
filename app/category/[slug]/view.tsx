@@ -11,8 +11,8 @@ import { breadcrumbSchema } from '@/lib/schema'
 import { buildMetadata } from '@/lib/seo'
 import { isCategoryIndexable } from '@/lib/category-index'
 import { getSettings } from '@/lib/settings'
-import { categorySubtree } from '@/lib/category-tree'
-import { countPostsInCategories, getCategories, getCategoryBySlug, getPostsInCategories } from '@/sanity/queries'
+import { categoryAncestors, categorySubtree } from '@/lib/category-tree'
+import { countPostsInCategories, getCategories, getCategoryBySlug, getNavCategories, getPostsInCategories } from '@/sanity/queries'
 
 /**
  * Every category, plus the ids this page lists articles from: the category itself and
@@ -51,11 +51,13 @@ export default async function CategoryView({ slug, page }: { slug: string; page:
   // A sub-category is shown when it has articles anywhere below it, not only directly in it.
   const children = allCategories.filter((c) => c.parentSlug === category.slug && (c.totalCount ?? 0) > 0)
   const basePath = `/category/${category.slug}`
+  // Full path above this category (main category → sub-category), from the list the header already loads.
+  const parents = categoryAncestors(category._id, await getNavCategories()).map((c) => ({ name: c.title, path: `/category/${c.slug}` }))
 
   return (
     <div className="max-w-page mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: category.title, path: basePath }])} />
-      <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: category.title }]} />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, ...parents, { name: category.title, path: basePath }])} />
+      <Breadcrumbs items={[{ name: 'Home', path: '/' }, ...parents, { name: category.title }]} />
       <div className="mt-6">
         <SectionHeading as="h1" title={`${category.icon ? `${category.icon} ` : ''}${category.title}`} subtitle={category.description} wideSubtitle />
       </div>

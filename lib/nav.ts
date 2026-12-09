@@ -6,7 +6,7 @@ import type { LinkEntry, NavCategory, SiteSettings } from '@/sanity/types'
  * links the header and footer can render. Nothing here fetches data.
  */
 
-/** A menu entry ready to render. `children` become a drop-down. */
+/** A menu entry ready to render. `children` become a drop-down; their own `children` a side panel. */
 export interface MenuItem {
   label: string
   href: string
@@ -24,10 +24,15 @@ function topLevel(categories: NavCategory[]): NavCategory[] {
   return categories.filter((c) => !c.parentId || !ids.has(c.parentId))
 }
 
-function categoryItem(c: NavCategory, categories: NavCategory[], withChildren: boolean): MenuItem {
-  const children = withChildren
-    ? categories.filter((k) => k.parentId === c._id).map((k) => ({ label: k.title, href: categoryHref(k), icon: k.icon }))
-    : []
+/**
+ * A category and, when asked, the levels below it: its sub-categories (level 2) and their
+ * topics (level 3). `depth` is how many levels below this one to include.
+ */
+function categoryItem(c: NavCategory, categories: NavCategory[], withChildren: boolean, depth = 2): MenuItem {
+  const children =
+    withChildren && depth > 0
+      ? categories.filter((k) => k.parentId === c._id && k._id !== c._id).map((k) => categoryItem(k, categories, true, depth - 1))
+      : []
   return { label: c.title, href: categoryHref(c), icon: c.icon, ...(children.length ? { children } : {}) }
 }
 
