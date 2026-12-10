@@ -34,7 +34,7 @@ function FooterLink({ item, className }: { item: MenuItem; className: string }) 
       {inner}
     </a>
   ) : (
-    <Link href={item.href} className={className}>
+    <Link prefetch={false} href={item.href} className={className}>
       {inner}
     </Link>
   )
