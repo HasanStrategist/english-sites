@@ -13,7 +13,7 @@ export default function AffiliateDisclosure({ settings }: { settings: SiteSettin
     <aside className="my-6 rounded-xl border border-surface-border bg-surface-raised px-4 py-3 text-sm leading-relaxed text-text-muted" aria-label="Affiliate disclosure">
       <strong className="text-text-primary">Disclosure: </strong>
       {text}{' '}
-      <Link href="/disclosure" className="underline underline-offset-2 hover:text-brand-primary">Read our full disclosure</Link>
+      <Link prefetch={false} href="/disclosure" className="underline underline-offset-2 hover:text-brand-primary">Read our full disclosure</Link>
     </aside>
   )
 }
