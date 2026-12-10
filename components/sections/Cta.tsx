@@ -16,7 +16,7 @@ export default function Cta({ section }: { section: CtaSection }) {
               {external ? (
                 <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-accent">{section.buttonLabel}</a>
               ) : (
-                <Link href={href} className="btn btn-accent">{section.buttonLabel}</Link>
+                <Link prefetch={false} href={href} className="btn btn-accent">{section.buttonLabel}</Link>
               )}
             </div>
           )}
