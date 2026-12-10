@@ -30,7 +30,7 @@ export default async function CategoryShelves({ section, settings }: { section: 
                   {category.icon && <span className="me-2" aria-hidden="true">{category.icon}</span>}
                   {category.title}
                 </h3>
-                <Link href={`/category/${category.slug}`} className="inline-flex items-center min-h-[44px] text-sm font-semibold text-text-muted hover:text-brand-primary">
+                <Link prefetch={false} href={`/category/${category.slug}`} className="inline-flex items-center min-h-[44px] text-sm font-semibold text-text-muted hover:text-brand-primary">
                   See all →
                 </Link>
               </div>
