@@ -57,7 +57,7 @@ export default function AuthorBox({ author, settings }: { author?: Author | null
             {socials.map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer me" className="inline-flex items-center min-h-[44px] text-sm text-brand-primary hover:underline">{s.label}</a>
             ))}
-            <Link href={`/authors/${author.slug}`} className="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-primary hover:underline sm:ms-auto">
+            <Link prefetch={false} href={`/authors/${author.slug}`} className="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-primary hover:underline sm:ms-auto">
               More from {author.firstName} →
             </Link>
           </div>
