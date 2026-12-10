@@ -33,7 +33,7 @@ function Entry({ item, onNavigate, level = 1, className = '' }: { item: MenuItem
       {item.label}
     </a>
   ) : (
-    <Link href={item.href} {...props}>
+    <Link prefetch={false} href={item.href} {...props}>
       {item.label}
     </Link>
   )
@@ -114,7 +114,7 @@ export default function MobileMenu({ items, ctaLabel, ctaHref, showSearch }: Pro
               </div>
               <nav className="flex-1 overflow-y-auto p-3" aria-label="Mobile">
                 {showSearch && (
-                  <Link
+                  <Link prefetch={false}
                     href="/search"
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 min-h-[48px] px-3 rounded-lg text-text-primary hover:bg-surface-hover"
@@ -133,7 +133,7 @@ export default function MobileMenu({ items, ctaLabel, ctaHref, showSearch }: Pro
               </nav>
               {ctaLabel && ctaHref && (
                 <div className="p-4 border-t border-surface-border">
-                  <Link href={ctaHref} onClick={() => setOpen(false)} className="btn btn-accent w-full">
+                  <Link prefetch={false} href={ctaHref} onClick={() => setOpen(false)} className="btn btn-accent w-full">
                     {ctaLabel}
                   </Link>
                 </div>
