@@ -41,7 +41,7 @@ export default function OfferCard({ offer, settings, rank, variant = 'list' }: P
           </div>
           <div className="min-w-0">
             <h3 className="font-heading font-bold text-lg leading-tight text-text-primary">
-              <Link href={`/offers/${offer.slug}`} className="hover:text-brand-primary">{offer.name}</Link>
+              <Link prefetch={false} href={`/offers/${offer.slug}`} className="hover:text-brand-primary">{offer.name}</Link>
             </h3>
             <Stars rating={offer.rating} className="mt-1" />
           </div>
@@ -74,7 +74,7 @@ export default function OfferCard({ offer, settings, rank, variant = 'list' }: P
               Visit {offer.name.length > 14 ? 'site' : offer.name}
             </a>
           )}
-          <Link href={`/offers/${offer.slug}`} className="btn btn-outline w-full !min-h-[40px] !py-2 text-sm">
+          <Link prefetch={false} href={`/offers/${offer.slug}`} className="btn btn-outline w-full !min-h-[40px] !py-2 text-sm">
             Read review
           </Link>
         </div>
