@@ -16,7 +16,7 @@ export default async function CategoryGrid({ section }: { section: CategoryGridS
         <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {categories.map((c) => (
             <li key={c._id}>
-              <Link
+              <Link prefetch={false}
                 href={`/category/${c.slug}`}
                 className="group flex flex-col h-full gap-1 p-4 sm:p-5 bg-surface-card border border-surface-border rounded-xl hover:border-brand-primary/40 hover:shadow-card-hover transition-all"
               >

@@ -59,7 +59,8 @@ async function ensureKvNamespace(token: string, title: string): Promise<string> 
 const config: Record<string, unknown> = {
   $schema: 'node_modules/wrangler/config-schema.json',
   name,
-  main: '.open-next/worker.js',
+  // Entry: the gatekeeper in worker.ts, which hands everything else to .open-next/worker.js
+  main: 'worker.ts',
   compatibility_date: '2026-08-01',
   compatibility_flags: ['nodejs_compat', 'global_fetch_strictly_public'],
   assets: { directory: '.open-next/assets', binding: 'ASSETS' },

@@ -58,7 +58,7 @@ export default async function TopPicks({ section }: { section: TopPicksSection }
                       {isGo || isExternal(href) ? (
                         <a href={href} {...(isExternal(href) ? { target: '_blank' } : {})} rel={AFFILIATE_REL} className="btn btn-accent w-full">{label}</a>
                       ) : (
-                        <Link href={href} className="btn btn-primary w-full">{label}</Link>
+                        <Link prefetch={false} href={href} className="btn btn-primary w-full">{label}</Link>
                       )}
                     </div>
                   )}

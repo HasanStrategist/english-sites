@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style id="site-theme" dangerouslySetInnerHTML={{ __html: buildThemeCss(settings.theme) }} />
       </head>
       <body className="min-h-screen flex flex-col">
-        <Link
+        <Link prefetch={false}
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:btn focus:btn-primary"
         >

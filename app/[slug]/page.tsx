@@ -112,7 +112,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
           <article className="min-w-0 max-w-3xl w-full mx-auto">
             <header>
               {post.category && (
-                <Link href={`/category/${post.category.slug}`} className="inline-flex items-center min-h-[32px] text-xs font-bold uppercase tracking-wide text-brand-primary hover:underline">
+                <Link prefetch={false} href={`/category/${post.category.slug}`} className="inline-flex items-center min-h-[32px] text-xs font-bold uppercase tracking-wide text-brand-primary hover:underline">
                   {post.category.title}
                 </Link>
               )}

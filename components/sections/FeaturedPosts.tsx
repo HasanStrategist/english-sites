@@ -18,7 +18,7 @@ export default async function FeaturedPosts({ section, settings }: { section: Fe
       <div className="max-w-page mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading title={section.title || 'Featured articles'} />
         <div className="grid gap-6 lg:grid-cols-5">
-          <Link href={`/${lead.slug}`} className="group lg:col-span-3 relative block rounded-2xl overflow-hidden border border-surface-border bg-surface-raised min-h-[320px]">
+          <Link prefetch={false} href={`/${lead.slug}`} className="group lg:col-span-3 relative block rounded-2xl overflow-hidden border border-surface-border bg-surface-raised min-h-[320px]">
             <SanityImage image={lead.mainImage} alt={lead.mainImage?.alt || lead.title} sizes="(min-width: 1024px) 60vw, 100vw" className="transition-transform duration-500 group-hover:scale-[1.03]" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 text-white">

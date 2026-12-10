@@ -7,13 +7,13 @@ export default function Pagination({ page, totalPages, basePath }: { page: numbe
   return (
     <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-3">
       {page > 1 ? (
-        <Link href={href(page - 1)} rel="prev" className="btn btn-outline">← Newer</Link>
+        <Link prefetch={false} href={href(page - 1)} rel="prev" className="btn btn-outline">← Newer</Link>
       ) : (
         <span className="btn btn-outline opacity-40 pointer-events-none" aria-hidden="true">← Newer</span>
       )}
       <span className="text-sm text-text-muted tabular-nums">Page {page} of {totalPages}</span>
       {page < totalPages ? (
-        <Link href={href(page + 1)} rel="next" className="btn btn-outline">Older →</Link>
+        <Link prefetch={false} href={href(page + 1)} rel="next" className="btn btn-outline">Older →</Link>
       ) : (
         <span className="btn btn-outline opacity-40 pointer-events-none" aria-hidden="true">Older →</span>
       )}

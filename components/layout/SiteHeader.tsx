@@ -20,7 +20,7 @@ function ItemLink({ item, className }: { item: MenuItem; className: string }) {
       {item.label}
     </a>
   ) : (
-    <Link href={item.href} className={className}>
+    <Link prefetch={false} href={item.href} className={className}>
       {item.label}
     </Link>
   )
@@ -51,7 +51,7 @@ function PanelEntry({ item, flip }: { item: MenuItem; flip: boolean }) {
   if (!item.children?.length) return <ItemLink item={item} className={panelLink} />
   return (
     <div className="relative group/sub">
-      <Link href={item.href} className={`${panelLink} justify-between gap-3`}>
+      <Link prefetch={false} href={item.href} className={`${panelLink} justify-between gap-3`}>
         {item.label}
         <ChevronRight size={14} aria-hidden="true" className={`shrink-0 opacity-60 ${flip ? 'rotate-180' : ''}`} />
       </Link>
@@ -74,7 +74,7 @@ function BarItem({ item, onRight }: { item: MenuItem; onRight: boolean }) {
   if (!item.children?.length) return <ItemLink item={item} className={barLink} />
   return (
     <div className="relative group">
-      <Link href={item.href} className={barLink}>
+      <Link prefetch={false} href={item.href} className={barLink}>
         {item.label}
         <ChevronDown size={14} aria-hidden="true" className="opacity-60 transition-transform group-hover:rotate-180" />
       </Link>
@@ -127,12 +127,12 @@ export default function SiteHeader({ settings, categories }: Props) {
 
         <div className="hidden lg:flex items-center gap-0.5">
           {showSearch && (
-            <Link href="/search" aria-label="Search" className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-text-primary/80 hover:text-brand-primary hover:bg-surface-hover transition-colors">
+            <Link prefetch={false} href="/search" aria-label="Search" className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-text-primary/80 hover:text-brand-primary hover:bg-surface-hover transition-colors">
               <Search size={19} />
             </Link>
           )}
           {ctaLabel && ctaHref && (
-            <Link href={ctaHref} className="btn btn-accent ms-2 !min-h-[40px] !py-2">
+            <Link prefetch={false} href={ctaHref} className="btn btn-accent ms-2 !min-h-[40px] !py-2">
               {ctaLabel}
             </Link>
           )}

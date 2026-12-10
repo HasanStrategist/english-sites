@@ -32,7 +32,7 @@ export default function SectionHeading({ title, eyebrow, subtitle, href, linkLab
         )}
       </div>
       {href && (
-        <Link href={href} className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-muted hover:text-brand-primary shrink-0">
+        <Link prefetch={false} href={href} className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-text-muted hover:text-brand-primary shrink-0">
           {linkLabel}
           <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
         </Link>

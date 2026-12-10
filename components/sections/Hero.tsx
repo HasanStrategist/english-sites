@@ -12,7 +12,7 @@ function Cta({ href, label, kind, onColor }: { href?: string; label?: string; ki
   return /^https?:\/\//i.test(href) ? (
     <a href={href} className={cls} target="_blank" rel="noopener noreferrer">{label}</a>
   ) : (
-    <Link href={href} className={cls}>{label}</Link>
+    <Link prefetch={false} href={href} className={cls}>{label}</Link>
   )
 }
 
@@ -65,7 +65,7 @@ export default async function Hero({ section, settings }: { section: HeroSection
         <div className="mt-5 flex flex-wrap justify-center items-center gap-2">
           <span className={`text-sm ${tone.chipLabel}`}>Popular:</span>
           {topics.map((c) => (
-            <Link key={c._id} href={`/category/${c.slug}`} className={`inline-flex items-center min-h-[36px] px-3.5 rounded-full border text-sm font-medium transition-colors ${tone.chip}`}>
+            <Link prefetch={false} key={c._id} href={`/category/${c.slug}`} className={`inline-flex items-center min-h-[36px] px-3.5 rounded-full border text-sm font-medium transition-colors ${tone.chip}`}>
               {c.title}
             </Link>
           ))}

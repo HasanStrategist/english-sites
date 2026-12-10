@@ -20,7 +20,7 @@ export default function PostCard({ post, country, priority, variant = 'card' }: 
 
   if (variant === 'row') {
     return (
-      <Link
+      <Link prefetch={false}
         href={`/${post.slug}`}
         className="group flex gap-4 p-3 sm:p-4 bg-surface-card border border-surface-border rounded-xl hover:border-brand-primary/40 transition-colors"
       >
@@ -38,7 +38,7 @@ export default function PostCard({ post, country, priority, variant = 'card' }: 
   }
 
   return (
-    <Link
+    <Link prefetch={false}
       href={`/${post.slug}`}
       className="group flex flex-col h-full bg-surface-card rounded-xl overflow-hidden border border-surface-border hover:border-brand-primary/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover"
     >

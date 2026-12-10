@@ -107,7 +107,7 @@ export default function SearchClient({ dateLocale }: { dateLocale: string }) {
             <ul className="grid gap-4">
               {results.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/${r.slug}`} className="group flex gap-4 sm:gap-5 p-3 sm:p-4 rounded-2xl border border-surface-border bg-surface-card hover:border-brand-primary/40 transition-colors">
+                  <Link prefetch={false} href={`/${r.slug}`} className="group flex gap-4 sm:gap-5 p-3 sm:p-4 rounded-2xl border border-surface-border bg-surface-card hover:border-brand-primary/40 transition-colors">
                     <div className="relative w-28 sm:w-44 aspect-video shrink-0 rounded-xl overflow-hidden bg-surface-raised">
                       {r.image && <Image src={r.image} alt={r.imageAlt} fill sizes="176px" className="object-cover" unoptimized={!r.image.startsWith('https://cdn.sanity.io/')} />}
                     </div>
