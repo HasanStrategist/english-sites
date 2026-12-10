@@ -84,7 +84,7 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
               {offer.tagline && <p className="mt-2 text-lg text-text-muted">{offer.tagline}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
                 <Stars rating={offer.rating} />
-                {offer.category && <Link href={`/category/${offer.category.slug}`} className="hover:text-brand-primary">{offer.category.title}</Link>}
+                {offer.category && <Link prefetch={false} href={`/category/${offer.category.slug}`} className="hover:text-brand-primary">{offer.category.title}</Link>}
                 {offer.updatedAt && <span>Updated {formatDate(offer.updatedAt, country)}</span>}
               </div>
             </div>
