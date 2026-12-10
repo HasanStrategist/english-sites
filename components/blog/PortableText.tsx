@@ -227,7 +227,7 @@ export function createComponents(settings: SiteSettings, headings: HeadingInfo[]
           value?.sponsored ? 'sponsored nofollow noopener' : value?.nofollow ? 'nofollow noopener noreferrer' : '',
         ].filter(Boolean).join(' ')
         if (href.startsWith('/') && !flagged) {
-          return <Link href={href} target={newTab ? '_blank' : undefined} className={cls}>{children}</Link>
+          return <Link prefetch={false} href={href} target={newTab ? '_blank' : undefined} className={cls}>{children}</Link>
         }
         return (
           <a href={href} target={newTab ? '_blank' : undefined} rel={rel || undefined} className={cls}>
